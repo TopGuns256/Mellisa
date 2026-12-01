@@ -1,4 +1,4 @@
-# Mellisa
+# Mellisa AI Assistant
 
 A personal AI assistant built in Python, designed to run locally with no cloud dependence.
 

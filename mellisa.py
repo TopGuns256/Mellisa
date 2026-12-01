@@ -1,12 +1,12 @@
 from core import load_profile, save_profile
 from features import (briefing, launcher, chat, clock, calculator, notes, todos,
                       reminders, converter, expenses, habits, flashcards,
-                      sysinfo, jokes, password, timer, settings)
+                      sysinfo, jokes, password, timer, settings, voice, listen, texttools, finder, wake)
 
-NAME = "Mellisa AI Assistant"
+NAME = "Mellisa"
 FEATURES = [briefing, launcher, chat, clock, calculator, notes, todos,
             reminders, converter, expenses, habits, flashcards,
-            sysinfo, jokes, password, timer, settings]
+            sysinfo, jokes, password, timer, settings, voice, listen, texttools, finder, wake]
 GREETINGS = {
     "friendly": "Hey {user}! Good to see you.",
     "formal": "Good day, {user}. How may I assist you?",
@@ -20,7 +20,9 @@ print("=" * 30)
 if not profile.get("name"):
     profile["name"] = input(f"Hello! I'm {NAME}. What's your name? ").strip() or "friend"
     save_profile(profile)
-print(GREETINGS[profile.get("style", "friendly")].format(user=profile["name"]))
+greeting = GREETINGS[profile.get("style", "friendly")].format(user=profile["name"])
+print(greeting)
+voice.speak(greeting, profile)
 
 while True:
     reminders.check_due()
@@ -31,8 +33,12 @@ while True:
     choice = input("> ").strip()
     if choice == "0":
         print(f"{NAME}: Goodbye, {profile['name']}!")
+        voice.speak(f"Goodbye, {profile['name']}!", profile)
         break
     if choice.isdigit() and 1 <= int(choice) <= len(FEATURES):
         FEATURES[int(choice) - 1].run(profile)
     else:
         print("Unknown option.")
+
+
+

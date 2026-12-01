@@ -11,7 +11,7 @@ from core import load_profile, read_lines, write_lines
 from features.chat import REPLIES, FALLBACKS
 from features.jokes import JOKES
 
-NAME = "Mellisa"
+NAME = "Mellisa AI Assistant"
 profile = load_profile()
 user = profile.get("name", "friend")
 

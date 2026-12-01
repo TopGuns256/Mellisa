@@ -1,7 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
-NAME = "Mellisa"
+NAME = "Mellisa AI Assistant"
 NOTES = Path("notes.txt")
 TODOS = Path("todos.txt")
 
