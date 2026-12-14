@@ -1,12 +1,13 @@
+from core import ai_name
 from core import load_profile, save_profile
 from features import (briefing, launcher, chat, clock, calculator, notes, todos,
                       reminders, converter, expenses, habits, flashcards,
-                      sysinfo, jokes, password, timer, settings, voice, listen, texttools, finder, wake)
+                      sysinfo, password, timer, settings, voice, listen, texttools, finder, wake, customize, customize_voice, customize_icon)
 
-NAME = "Mellisa"
+NAME = ai_name()
 FEATURES = [briefing, launcher, chat, clock, calculator, notes, todos,
             reminders, converter, expenses, habits, flashcards,
-            sysinfo, jokes, password, timer, settings, voice, listen, texttools, finder, wake]
+            sysinfo, password, timer, settings, voice, listen, texttools, finder, wake, customize, customize_voice, customize_icon]
 GREETINGS = {
     "friendly": "Hey {user}! Good to see you.",
     "formal": "Good day, {user}. How may I assist you?",
@@ -39,6 +40,13 @@ while True:
         FEATURES[int(choice) - 1].run(profile)
     else:
         print("Unknown option.")
+
+
+
+
+
+
+
 
 
 
