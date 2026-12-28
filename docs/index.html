@@ -1,0 +1,46 @@
+﻿<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mellisa</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000">
+<style>
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0b0000;color:#fff;font:16px system-ui}
+header,form{display:flex;gap:8px;padding:10px}header b{flex:1;color:#e33}
+#log{flex:1;overflow:auto;padding:10px}
+p{white-space:pre-wrap;padding:10px;border-radius:12px;background:#222}p.user{background:#700}
+input{flex:1;padding:12px;border-radius:20px;border:0}
+button{background:#b71119;color:#fff;border:0;border-radius:20px;padding:8px 14px}
+</style>
+<header><b>Mellisa</b><button id="k">Key</button><button id="c">Clear</button></header>
+<div id="log"></div>
+<form id="f"><input id="i" placeholder="Message Mellisa" autocomplete="off"><button>Send</button></form>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)), set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let chat=get('chat',[]);
+function show(role,text){const p=document.createElement('p');p.className=role;p.textContent=text;$('log').append(p);p.scrollIntoView();return p}
+chat.forEach(m=>show(m.role,m.text));
+$('k').onclick=()=>{const v=prompt('Paste your Gemini API key');if(v)set('key',v.trim())};
+$('c').onclick=()=>{if(confirm('Clear chat?')){chat=[];set('chat',chat);$('log').textContent=''}};
+function local(t){
+ let m;
+ if(m=t.match(/^(note|todo) (.+)/i)){const k=m[1].toLowerCase()+'s';set(k,[...get(k,[]),m[2]]);return 'Saved.'}
+ if(/^(notes|todos)$/i.test(t))return get(t.toLowerCase(),[]).map((x,n)=>(n+1)+'. '+x).join('\n')||'Nothing yet.';
+ if(m=t.match(/^done (\d+)$/i)){const a=get('todos',[]),n=m[1]-1;if(!a[n])return 'No such task.';if(!confirm('Remove "'+a[n]+'"?'))return 'Kept.';a.splice(n,1);set('todos',a);return 'Removed.'}
+}
+async function ai(){
+ const key=get('key','');if(!key)return 'Tap Key and paste your API key first.';
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',
+  headers:{'Content-Type':'application/json','x-goog-api-key':key},
+  body:JSON.stringify({systemInstruction:{parts:[{text:'You are Mellisa, a friendly, concise assistant. Today is '+new Date().toString()}]},
+  contents:chat.slice(-12).map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}))})});
+ const d=await r.json();
+ if(!r.ok)throw Error(d.error?.message||r.status);
+ return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'No answer.';
+}
+$('f').onsubmit=async e=>{
+ e.preventDefault();const t=$('i').value.trim();if(!t)return;$('i').value='';
+ chat.push({role:'user',text:t});show('user',t);
+ const p=show('model','...');let a;
+ try{a=local(t)||await ai()}catch(err){a='Error: '+err.message}
+ p.textContent=a;p.scrollIntoView();chat.push({role:'model',text:a});chat=chat.slice(-100);set('chat',chat);
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
